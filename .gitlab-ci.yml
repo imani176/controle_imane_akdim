@@ -1,0 +1,53 @@
+stages:
+  - install
+  - test
+  - sonarqube
+  - build
+  - deploy
+
+default:
+  image: node:22-alpine
+
+install:
+  stage: install
+  script:
+    - npm ci
+  artifacts:
+    paths:
+      - node_modules/
+
+test:
+  stage: test
+  script:
+    - npm test
+  artifacts:
+    paths:
+      - coverage/
+
+sonarqube:
+  stage: sonarqube
+  image:
+    name: sonarsource/sonar-scanner-cli
+    entrypoint: [""]
+  script:
+    - sonar-scanner
+
+build:
+  stage: build
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+
+deploy:
+  stage: deploy
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
+    - docker build -t "$DOCKERHUB_USER/imane-akdim:latest" .
+    - docker push "$DOCKERHUB_USER/imane-akdim:latest"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
