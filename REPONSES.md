@@ -1,50 +1,65 @@
-# Contrôle - Imane Akdim
+# Questions :
 
-## Lancer le projet
-    npm install
-    npm run dev     (application)
-    npm test        (tests)
+1. Ajouter un fichier sonar-project.properties
 
-Remarque : si l'API de l'énoncé ne répond pas, l'application lit les données de test (public/programme.json).
+Ce fichier permet de configurer l'analyse du projet avec SonarQube. Il contient le nom du projet, les fichiers à analyser et les paramètres de l'analyse.
 
-## Questions 1 à 3
-1. sonar-project.properties : configuration de l'analyse SonarQube.
-2. .gitlab-ci.yml : stages install, test, sonarqube, build, deploy.
-3. Dockerfile : construit l'image de l'application (Node pour le build, Nginx pour l'affichage).
+2. Ajouter un fichier .gitlab-ci.yml
 
-## 4. Peut-on remplacer GitLab CI par Jenkins ?
-Jenkins est un serveur d'automatisation open source (CI/CD). Il exécute automatiquement
-les tests, le build et le déploiement quand le code change.
-Oui, on peut le remplacer : le fichier .gitlab-ci.yml devient un fichier Jenkinsfile
-(voir le Jenkinsfile du projet). Le code peut rester sur GitLab.
+Ce fichier permet de définir les étapes du pipeline CI/CD.
 
-## 5. Rôle de Kubernetes et relation avec le Dockerfile
-Kubernetes gère les conteneurs sur un ou plusieurs serveurs : il les déploie, les redémarre
-en cas de panne, augmente leur nombre selon la charge et répartit le trafic.
-Relation : Dockerfile -> (docker build) -> image -> (docker push) -> Docker Hub
--> Kubernetes télécharge l'image et lance les conteneurs.
-Kubernetes n'utilise pas directement le Dockerfile, il utilise l'image.
+Les stages sont :
+- install : installer les dépendances.
+- test : exécuter les tests.
+- sonarqube : analyser la qualité du code.
+- build : construire l'application.
+- deploy : déployer l'application.
 
-## 6. Équivalent du GitLab Runner dans Jenkins
-C'est l'agent Jenkins (node). Le contrôleur Jenkins organise le pipeline et l'agent exécute
-les stages. Après un push ou une merge request, GitLab prévient Jenkins avec un webhook
-(il faut le configurer).
+3. Ajouter un fichier Dockerfile
 
-## 7. Docker
-- Image : modèle en lecture seule qui contient l'application et ses dépendances.
-- Conteneur : une instance en cours d'exécution (ou arrêtée) d'une image.
-- Docker Hub : registre en ligne pour stocker et partager des images.
+Le Dockerfile permet de construire une image Docker de l'application. Il contient les instructions nécessaires pour installer, construire et exécuter l'application.
 
-| Commande | Rôle |
-|---|---|
-| docker build -t nom . | Créer une image depuis le Dockerfile |
-| docker images | Lister les images |
-| docker run -d -p 8080:80 nom | Lancer un conteneur |
-| docker ps / docker ps -a | Lister les conteneurs actifs / tous |
-| docker stop ID / docker start ID | Arrêter / redémarrer |
-| docker logs ID | Voir les journaux |
-| docker exec -it ID sh | Entrer dans un conteneur |
-| docker rm ID / docker rmi nom | Supprimer un conteneur / une image |
-| docker login | Se connecter à Docker Hub |
-| docker pull nom | Télécharger une image |
-| docker push utilisateur/nom | Envoyer une image |
+4. Peut-on remplacer GitLab CI par Jenkins ? Expliquer d'abord le rôle de Jenkins
+
+Jenkins est un outil open source qui permet d'automatiser les tâches comme les tests, le build et le déploiement.
+
+Oui, on peut remplacer GitLab CI par Jenkins. On utilise un fichier Jenkinsfile à la place de .gitlab-ci.yml.
+
+5. C'est quoi le rôle de Kubernetes ? Quelle est la relation avec Dockerfile ?
+
+Kubernetes est un outil qui permet de gérer les conteneurs. Il permet de les démarrer, les arrêter, les redémarrer en cas de problème et gérer leur nombre.
+
+La relation est :
+
+Dockerfile → Image Docker → Docker Hub → Kubernetes → Conteneurs.
+
+Kubernetes utilise l'image Docker pour créer les conteneurs. Il n'utilise pas directement le Dockerfile.
+
+6. Quel est l'équivalent du GitLab Runner dans Jenkins ?
+
+L'équivalent du GitLab Runner dans Jenkins est Jenkins Agent (Node).
+
+Le Controller organise le pipeline et l'Agent exécute les différentes étapes après un Push ou une Merge Request.
+
+7. Donner les commandes Docker les plus utilisées et expliquer Image, Conteneur et Docker Hub
+
+Les commandes Docker les plus utilisées :
+
+- `docker --version` : afficher la version de Docker.
+- `docker pull` : télécharger une image.
+- `docker images` : afficher les images.
+- `docker build -t nom .` : construire une image.
+- `docker run -d -p 8080:80 nom` : lancer un conteneur.
+- `docker ps` : afficher les conteneurs actifs.
+- `docker ps -a` : afficher tous les conteneurs.
+- `docker stop nom` : arrêter un conteneur.
+- `docker start nom` : démarrer un conteneur.
+- `docker rm nom` : supprimer un conteneur.
+- `docker rmi nom` : supprimer une image.
+- `docker push` : envoyer une image vers Docker Hub.
+
+Définitions :
+
+- Image : c'est un modèle qui contient l'application et ses dépendances.
+- Conteneur : c'est une instance d'une image qui permet d'exécuter l'application.
+- Docker Hub : c'est une plateforme en ligne qui permet de stocker et partager les images Docker.
